@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>P. Pranay — Terminal Portfolio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="theme-green">
+
+  <!-- Celebi Sprite -->
+  <div id="pokemonContainer">
+    <img id="pokemonSprite" src="pokemon/celebi.gif">
+    <span id="pokemonTooltip">Celebi</span>
+  </div>
+
+  <!-- Celebi Cry -->
+  <audio id="celebiCry">
+    <source src="sounds/celebicry.mp3" type="audio/mp3">
+  </audio>
+
+  <!-- Top-Right Info Panel (Fixed) -->
+  <div id="topRightInfo">
+    <div id="welcomeMsg">Welcome, User!</div>
+
+    <div class="infoBlock">
+      <div class="infoTitle">Currently Listening to</div>
+      <img id="favSongImg" src="song/song.jpg" class="infoImg">
+      <div id="favSongTitle" class="infoText">#doyalike - mikeeysmind</div>
+    </div>
+
+    <div class="infoBlock">
+      <div class="infoTitle">Currently Playing</div>
+      <img id="favGameImg" src="game/game.png" class="infoImg">
+      <div id="favGameTitle" class="infoText">Honkai Star Rail</div>
+    </div>
+  </div>
+
+  <!-- Terminal Output -->
+  <div id="terminal"></div>
+
+  <!-- Fullscreen Art Preview -->
+  <div id="artPreviewOverlay">
+    <img id="artPreviewImg" src="">
+  </div>
+
+  <!-- Background Music (Moved Inside Body ✔) -->
+  <audio id="bgm" loop>
+    <source src="assets/music/bg.mp3" type="audio/mp3">
+  </audio>
+
+  <!-- Main Script -->
+  <script src="script.js"></script>
+
+</body>
+</html>

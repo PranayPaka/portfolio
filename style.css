@@ -1,0 +1,236 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;700&display=swap');
+
+:root{
+  --bg: #0d0d0d;
+  --text: #00ff88;
+  --muted: #7f8c8d;
+  --cursor: #00ff88;
+  --accent: #00ff88;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Fira Mono", monospace;
+  padding: 18px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background .25s ease, color .25s ease;
+}
+
+/* Terminal area */
+#terminal {
+  white-space: pre-wrap;
+  font-size: 15.5px;
+  line-height: 1.35;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* cursor */
+.cursor {
+  display: inline-block;
+  width: 9px;
+  height: 18px;
+  background: var(--cursor);
+  vertical-align: middle;
+  margin-left: 4px;
+  animation: blink 700ms steps(1) infinite;
+  border-radius: 2px;
+}
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* muted text style for boot lines */
+.muted { color: var(--muted); }
+
+/* Theme: Green (default) */
+.theme-green { --bg:#0d0d0d; --text:#00ff88; --muted:#2f6b3b; --cursor:#00ff88; --accent:#00ff88; }
+
+/* Theme: Matrix (darker green + more contrast) */
+.theme-matrix { --bg:#030403; --text:#00ff44; --muted:#0f3b12; --cursor:#00ff44; --accent:#00ff44; }
+
+/* Theme: Red (cyberpunk) */
+.theme-red { --bg:#0b0b10; --text:#ff5c7a; --muted:#5b2a34; --cursor:#ff5c7a; --accent:#ff5c7a; }
+
+/* Theme: Amber (retro CRT) */
+.theme-amber { --bg:#0c0a05; --text:#ffb84d; --muted:#5a3f20; --cursor:#ffb84d; --accent:#ffb84d; }
+
+/* Theme: White (light terminal) */
+.theme-white { --bg:#f6f7f9; --text:#0b3a66; --muted:#7a8796; --cursor:#0b3a66; --accent:#0b3a66; }
+
+a { color: var(--accent); text-decoration: underline; }
+
+/* small helpers */
+.prompt { color: var(--text); }
+.output { margin-left: 0; }
+
+/* container: positioned, but non-blocking for the terminal */
+#pokemonContainer {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: none;     /* shrink-wrap to the image */
+  pointer-events: none;      /* don't block clicks/typing on the terminal */
+}
+
+/* the sprite: allow pointer events so hover works on the image itself */
+#pokemonSprite {
+  width: 70px;               /* change this to resize the sprite */
+  height: auto;
+  display: block;
+  pointer-events: auto;      /* IMPORTANT: enable hover on image */
+  user-select: none;
+}
+
+/* tooltip: positioned relative to the container, centered above the image */
+#pokemonTooltip {
+  position: absolute;
+  bottom: 100%;              /* place exactly above the sprite */
+  left: 50%;                 /* center x anchor */
+  transform: translateX(-50%) translateY(-8px);
+  background: rgba(0, 0, 0, 0.75);
+  color: var(--text);
+  font-size: 10px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;      /* tooltip itself doesn't accept pointer events */
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  border: 1px solid var(--accent);
+  backdrop-filter: blur(2px);
+}
+
+/* Show tooltip when user hovers the IMAGE (not container) */
+#pokemonContainer img:hover + #pokemonTooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-12px);
+}
+
+/* Art Gallery Grid */
+.art-grid {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.art-item {
+  width: 100%;
+  height: 120px;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.art-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: .2s ease;
+  cursor: pointer;
+}
+
+.art-item:hover img {
+  transform: scale(1.08);
+  opacity: 0.9;
+}
+/* Fullscreen Art Preview (terminal theme) */
+#artPreviewOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+#artPreviewOverlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#artPreviewImg {
+  max-width: 90%;
+  max-height: 90%;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  box-shadow: 0 0 18px var(--accent);
+  background: #000000;
+  animation: previewPop 0.25s ease;
+}
+
+@keyframes previewPop {
+  0%   { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+/* Top Right Panel */
+#topRightInfo {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  color: var(--accent);
+  font-family: monospace;
+  font-size: 13px;
+  text-align: right;
+  opacity: 0; /* fade in after boot */
+  transition: opacity 0.5s ease;
+  z-index: 9999;
+  pointer-events: none; /* does not block typing */
+}
+
+/* Block styling */
+.infoBlock {
+  width: 180px;         /* ← THIS LIMITS EVERYTHING */
+  margin-top: 10px;
+  background: rgba(0,0,0,0.35);
+  padding: 6px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  backdrop-filter: blur(2px);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+
+/* Titles */
+.infoTitle {
+  font-size: 12px;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+
+/* Images */
+.infoImg {
+  width: 100%;          /* fills the BOX, not the screen */
+  height: 100px;        /* consistent height */
+  object-fit: cover;    /* PERFECT crop */
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  margin-bottom: 6px;
+}
+
+
+/* Image text */
+.infoText {
+  font-size: 12px;
+  color: var(--text);
+}
+
